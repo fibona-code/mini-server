@@ -1,0 +1,16 @@
+{
+  "name": "mini-server",
+  "version": "0.1.0",
+  "description": "",
+  "main": "dist/app.js",
+  "type": "module",
+  "scripts": {},
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "tsx": "^4.23.0",
+    "typescript": "^6.0.3"
+  }
+}
