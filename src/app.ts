@@ -1,36 +1,30 @@
 import { createServer, Server } from "http";
-import type { Handler, Middleware } from "./types/handler.js";
+import type { Handler, Route } from "./types/route.js";
 
 class Mini {
-  private _middlewares: Middleware[] = [];
-  private _server: Server | null = null;
+  private _routes: Route[] = [];
 
-  constructor() {}
-
-  get(path: string, handler: Handler) {
-    this._middlewares.push({
-      path,
-      handler,
-    });
-  }
-
-  init(): Server {
-    return createServer((req, res) => {
-      for (const middleware of this._middlewares) {
-        if (
-          req.method?.toUpperCase() === "GET" &&
-          req.url === middleware.path
-        ) {
-          res.writeHead(200, { "Content-Type": "text/plain" });
-          res.end(`ok`);
+  private createServer(): Server {
+    return createServer(async (req, res) => {
+      for (const route of this._routes) {
+        if (req.method?.toUpperCase() === "GET" && req.url === route.path) {
+          await route.handler(req, res);
         }
       }
     });
   }
 
+  get(path: string, handler: Handler) {
+    this._routes.push({
+      method: "GET",
+      path,
+      handler,
+    });
+  }
+
   listen(port: number) {
-    this._server = this.init();
-    this._server.listen(port, () => {
+    const server = this.createServer();
+    server.listen(port, () => {
       console.log(`Mini Server is listening at prot ${port} !!`);
       console.log(`http://localhost:${port}`);
     });

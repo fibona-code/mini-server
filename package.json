@@ -4,7 +4,9 @@
   "description": "",
   "main": "dist/app.js",
   "type": "module",
-  "scripts": {},
+  "scripts": {
+    "dev": "tsx sample/index.ts"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
