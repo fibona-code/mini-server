@@ -1,21 +1,49 @@
-import { createServer, Server } from "http";
-import type { Handler, Route } from "./types/route.js";
+import { createServer, IncomingMessage, Server, ServerResponse } from "http";
+import type { Middleware, NextFunction, Route } from "./types/route.js";
 
 class Mini {
-  private _routes: Route[] = [];
+  private _stack: (Route | Middleware)[] = [];
 
   private createServer(): Server {
-    return createServer(async (req, res) => {
-      for (const route of this._routes) {
-        if (req.method?.toUpperCase() === "GET" && req.url === route.path) {
-          await route.handler(req, res);
+    const handler = async (req: IncomingMessage, res: ServerResponse) => {
+      const createNext = (index: number): NextFunction => {
+        for (let i = index; i < this._stack.length; i++) {
+          const target = this._stack[i]!;
+
+          if (typeof target === "function") {
+            return async () => {
+              const next = createNext(i + 1);
+              target(req, res, next);
+            };
+          }
+
+          if (
+            target.method === req.method?.toUpperCase() &&
+            target.path === req.url
+          ) {
+            return async () => {
+              const next = createNext(i + 1);
+              target.handler(req, res, next);
+            };
+          }
         }
-      }
-    });
+
+        return () => {};
+      };
+
+      const next = createNext(0);
+      await next();
+    };
+
+    return createServer(handler);
   }
 
-  get(path: string, handler: Handler) {
-    this._routes.push({
+  use(middleware: Middleware) {
+    this._stack.push(middleware);
+  }
+
+  get(path: string, handler: Middleware) {
+    this._stack.push({
       method: "GET",
       path,
       handler,

@@ -1,15 +1,15 @@
-import type { IncomingMessage, ServerResponse } from "http";
+import type { Method, MiniReq, MiniRes, Path } from "./http.js";
 
-export type Method = string;
-export type Path = string;
+export type NextFunction = () => Promise<void> | void;
 
-export type MiniReq = IncomingMessage;
-export type MiniRes = ServerResponse;
-
-export type Handler = (req: MiniReq, res: MiniRes) => Promise<void>;
+export type Middleware = (
+  req: MiniReq,
+  res: MiniRes,
+  next: NextFunction,
+) => Promise<void> | void;
 
 export type Route = {
   method: Method;
   path: Path;
-  handler: Handler;
+  handler: Middleware;
 };
